@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Sign Up — BMS</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="particles.js" defer></script>
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="index.html" class="brand">
+        <div class="logo">BMS<span class="dot">.</span></div>
+        <div class="city">Chandigarh</div>
+      </a>
+    </div>
+  </header>
+
+  <main class="auth-container">
+    <div class="auth-card">
+      <h2>Create Account</h2>
+      <form class="auth-form" id="signupForm">
+        <input type="text" placeholder="Full Name" required />
+        <input type="email" placeholder="Email" required />
+        <input type="tel" placeholder="Phone Number" required />
+        <input type="password" placeholder="Password" required />
+        <input type="password" placeholder="Confirm Password" required />
+        <button type="submit" class="btn">Sign Up</button>
+        <div class="link-text">
+          Already have an account? <a href="login.html">Sign In</a>
+        </div>
+      </form>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>© 2025 — BMS Clone</div>
+    </div>
+  </footer>
+
+  <script>
+    document.getElementById('signupForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const inputs = this.querySelectorAll('input');
+      const name = inputs[0].value.trim();
+      const email = inputs[1].value.trim().toLowerCase();
+      const phone = inputs[2].value.trim();
+      const password = inputs[3].value;
+      const confirmPassword = inputs[4].value;
+      
+      if (password !== confirmPassword) {
+        alert('Passwords do not match!');
+        return;
+      }
+      
+      if (password.length < 6) {
+        alert('Password must be at least 6 characters long!');
+        return;
+      }
+      
+      // Get existing registered users
+      let registeredUsers = JSON.parse(localStorage.getItem('registeredUsers') || '[]');
+      
+      // Check if email already exists
+      if (registeredUsers.some(user => user.email === email)) {
+        alert('This email is already registered! Please sign in instead.');
+        return;
+      }
+      
+      // Create new user account
+      const newUser = {
+        name: name,
+        email: email,
+        phone: phone,
+        password: password, // In production, this should be hashed
+        registeredAt: new Date().toISOString()
+      };
+      
+      // Add to registered users
+      registeredUsers.push(newUser);
+      localStorage.setItem('registeredUsers', JSON.stringify(registeredUsers));
+      
+      alert('Account created successfully! Redirecting to sign in...');
+      // Redirect to login page with email parameter for easy sign in
+      window.location.href = `login.html?email=${encodeURIComponent(email)}&registered=true`;
+    });
+  </script>
+</body>
+</html>
+

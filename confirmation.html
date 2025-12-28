@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Booking Confirmed — BMS</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="particles.js" defer></script>
+  <script src="script.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="index.html" class="brand">
+        <div class="logo">BMS<span class="dot">.</span></div>
+        <div class="city">Chandigarh</div>
+      </a>
+      <nav class="user-actions">
+        <a class="link" href="my-bookings.html">My Bookings</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="confirmation-page">
+    <div class="confirmation-card">
+      <div class="confirmation-icon">✓</div>
+      <h1>Booking Confirmed!</h1>
+      <p style="color:var(--muted); font-size:18px;">Your tickets have been booked successfully</p>
+      
+      <div class="confirmation-details">
+        <div class="conf-detail-row">
+          <strong>Booking ID:</strong>
+          <span id="bookingId">-</span>
+        </div>
+        <div class="conf-detail-row">
+          <strong>Movie:</strong>
+          <span id="confMovie">-</span>
+        </div>
+        <div class="conf-detail-row">
+          <strong>Theater:</strong>
+          <span id="confTheater">-</span>
+        </div>
+        <div class="conf-detail-row">
+          <strong>Showtime:</strong>
+          <span id="confTime">-</span>
+        </div>
+        <div class="conf-detail-row">
+          <strong>Date:</strong>
+          <span id="confDate">-</span>
+        </div>
+        <div class="conf-detail-row">
+          <strong>Seats:</strong>
+          <span id="confSeats">-</span>
+        </div>
+        <div class="conf-detail-row">
+          <strong>Number of Tickets:</strong>
+          <span id="confTickets">-</span>
+        </div>
+        <div class="conf-detail-row">
+          <strong>Total Amount:</strong>
+          <span id="confAmount">-</span>
+        </div>
+        <div class="conf-detail-row" id="confPaymentMethod" style="display:none;">
+          <strong>Payment Method:</strong>
+          <span id="confPayment">-</span>
+        </div>
+        <div class="conf-detail-row" id="confLoyaltyPoints" style="display:none;">
+          <strong>Loyalty Points Earned:</strong>
+          <span id="confPoints" style="color:#4caf50;">-</span>
+        </div>
+        <div class="conf-detail-row" id="confGiftInfo" style="display:none;">
+          <strong>Gift Ticket:</strong>
+          <span id="confGift">-</span>
+        </div>
+      </div>
+      
+      <div style="margin-top:32px; display:flex; gap:12px; justify-content:center;">
+        <a href="my-bookings.html"><button class="btn">View My Bookings</button></a>
+        <a href="index.html"><button class="btn ghost">Book More Tickets</button></a>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>© 2025 — BMS Clone</div>
+    </div>
+  </footer>
+
+  <script>
+    // Get booking ID from localStorage
+    const bookingId = localStorage.getItem('currentBookingId');
+    
+    if (!bookingId) {
+      // If no booking ID, redirect to home
+      window.location.href = 'index.html';
+    }
+    
+    // Get booking details
+    const bookings = JSON.parse(localStorage.getItem('bookings') || '[]');
+    const booking = bookings.find(b => b.id === bookingId);
+    
+    if (booking) {
+      document.getElementById('bookingId').textContent = booking.id;
+      document.getElementById('confMovie').textContent = booking.movie;
+      document.getElementById('confTheater').textContent = booking.theater;
+      document.getElementById('confTime').textContent = booking.time;
+      document.getElementById('confDate').textContent = booking.date;
+      document.getElementById('confSeats').textContent = booking.seats.join(', ');
+      document.getElementById('confTickets').textContent = booking.tickets;
+      document.getElementById('confAmount').textContent = `₹${booking.amount}`;
+      
+      if (booking.paymentMethod) {
+        const paymentMethods = {
+          card: '💳 Credit/Debit Card',
+          upi: '📱 UPI',
+          wallet: '💰 Wallet',
+          netbanking: '🏦 Net Banking'
+        };
+        document.getElementById('confPayment').textContent = paymentMethods[booking.paymentMethod] || booking.paymentMethod;
+        document.getElementById('confPaymentMethod').style.display = 'flex';
+      }
+      
+      // Show loyalty points earned
+      const pointsEarned = Math.floor(booking.amount / 100) * 10;
+      if (pointsEarned > 0) {
+        document.getElementById('confPoints').textContent = `+${pointsEarned} points`;
+        document.getElementById('confLoyaltyPoints').style.display = 'flex';
+      }
+      
+      // Show gift info
+      if (booking.isGift && booking.giftInfo) {
+        document.getElementById('confGift').textContent = `Gifted to ${booking.giftInfo.recipientName}`;
+        document.getElementById('confGiftInfo').style.display = 'flex';
+      }
+    }
+    
+    // Clear current booking ID after showing
+    localStorage.removeItem('currentBookingId');
+  </script>
+</body>
+</html>
+

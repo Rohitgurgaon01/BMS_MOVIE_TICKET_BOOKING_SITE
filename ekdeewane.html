@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Ek Deewane Ki Deewaniyat - Movie Details</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="particles.js" defer></script>
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="index.html" class="brand">
+        <div class="logo">BMS<span class="dot">.</span></div>
+        <div class="city">Chandigarh</div>
+      </a>
+      <nav class="user-actions">
+        <a class="link" href="my-bookings.html">My Bookings</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="movie-detail">
+    <div class="detail-container">
+      <div class="poster-detail poster-ek"></div>
+      <div class="detail-info">
+        <h1>Ek Deewane Ki Deewaniyat</h1>
+        <p class="genre">Drama / Thriller</p>
+        <p class="desc">
+          A gripping romantic thriller following the journey of two passionate souls caught between love and obsession.
+        </p>
+        <p class="cast"><strong>Cast:</strong> Rohit Sharma, Nidhi Singh, Rajat Kapoor</p>
+        <p class="crew"><strong>Director:</strong> Manish Gupta</p>
+        <a href="theater-selection.html?movie=ekdeewane"><button class="btn">Book Tickets</button></a>
+        <a href="index.html" class="btn ghost">Back to Home</a>
+        <script>
+          // Redirect to new movie details page
+          if (window.location.pathname.includes('ekdeewane.html')) {
+            window.location.replace('movie-details.html?id=ekdeewane');
+          }
+        </script>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <p>© 2025 — BMS Clone (static demo)</p>
+  </footer>
+</body>
+</html>

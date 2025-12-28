@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Theater Selection — BMS</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="movies-database.js" defer></script>
+  <script src="particles.js" defer></script>
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="index.html" class="brand">
+        <div class="logo">BMS<span class="dot">.</span></div>
+        <div class="city">Chandigarh</div>
+      </a>
+      <nav class="user-actions">
+        <a class="link" href="my-bookings.html">My Bookings</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="theater-section">
+    <h2 style="margin-bottom:24px;" id="movieTitle">Select Theater & Showtime</h2>
+    
+    <div class="theater-card">
+      <div class="theater-name">PVR Cinemas - Elante Mall</div>
+      <div class="theater-address">Plot No. 178, Industrial Area Phase 1, Chandigarh</div>
+      <div class="showtimes">
+        <button class="showtime-btn" data-time="10:00 AM">10:00 AM</button>
+        <button class="showtime-btn" data-time="01:30 PM">01:30 PM</button>
+        <button class="showtime-btn" data-time="04:45 PM">04:45 PM</button>
+        <button class="showtime-btn" data-time="08:00 PM">08:00 PM</button>
+        <button class="showtime-btn" data-time="10:30 PM">10:30 PM</button>
+      </div>
+    </div>
+
+    <div class="theater-card">
+      <div class="theater-name">INOX - CMR Mall</div>
+      <div class="theater-address">SCO 35-36, Sector 15, Chandigarh</div>
+      <div class="showtimes">
+        <button class="showtime-btn" data-time="11:00 AM">11:00 AM</button>
+        <button class="showtime-btn" data-time="02:15 PM">02:15 PM</button>
+        <button class="showtime-btn" data-time="05:30 PM">05:30 PM</button>
+        <button class="showtime-btn" data-time="09:00 PM">09:00 PM</button>
+      </div>
+    </div>
+
+    <div class="theater-card">
+      <div class="theater-name">Cinepolis - Fun City Mall</div>
+      <div class="theater-address">Sector 20, Panchkula, Haryana</div>
+      <div class="showtimes">
+        <button class="showtime-btn" data-time="10:30 AM">10:30 AM</button>
+        <button class="showtime-btn" data-time="01:45 PM">01:45 PM</button>
+        <button class="showtime-btn" data-time="05:00 PM">05:00 PM</button>
+        <button class="showtime-btn" data-time="08:15 PM">08:15 PM</button>
+        <button class="showtime-btn" data-time="11:00 PM">11:00 PM</button>
+      </div>
+    </div>
+
+    <div style="margin-top:32px; text-align:center;">
+      <button class="btn" id="continueBtn" disabled style="padding:14px 32px; font-size:16px;">Continue to Seat Selection</button>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>© 2025 — BMS Clone</div>
+    </div>
+  </footer>
+
+  <script>
+    // Get movie from URL parameter
+    const urlParams = new URLSearchParams(window.location.search);
+    const movieId = urlParams.get('movie');
+    
+    // Get movie from database
+    let selectedMovie;
+    if (window.moviesDatabase && window.moviesDatabase[movieId]) {
+      selectedMovie = {
+        title: window.moviesDatabase[movieId].title,
+        price: window.moviesDatabase[movieId].price,
+        id: movieId
+      };
+    } else {
+      // Fallback for old movie IDs
+      const movieData = {
+        thamma: { title: 'Thamma', price: 250, id: 'thamma' },
+        nikka: { title: 'Nikka Zaildar 4', price: 250, id: 'nikka' },
+        ekdeewane: { title: 'Ek Deewane Ki Deewaniyat', price: 300, id: 'ekdeewane' }
+      };
+      selectedMovie = movieData[movieId] || movieData.thamma;
+    }
+    
+    document.getElementById('movieTitle').textContent = `Select Theater & Showtime - ${selectedMovie.title}`;
+    
+    // Store movie info
+    localStorage.setItem('selectedMovie', JSON.stringify(selectedMovie));
+    
+    let selectedTheater = null;
+    let selectedTime = null;
+    
+    // Theater selection
+    document.querySelectorAll('.theater-card').forEach((card, index) => {
+      card.addEventListener('click', function(e) {
+        if (e.target.classList.contains('showtime-btn')) return;
+        
+        // Remove previous selection
+        document.querySelectorAll('.theater-card').forEach(c => c.style.border = '');
+        
+        // Select this theater
+        this.style.border = '2px solid var(--accent)';
+        selectedTheater = this.querySelector('.theater-name').textContent;
+        localStorage.setItem('selectedTheater', selectedTheater);
+        checkContinueButton();
+      });
+    });
+    
+    // Showtime selection
+    document.querySelectorAll('.showtime-btn').forEach(btn => {
+      btn.addEventListener('click', function(e) {
+        e.stopPropagation();
+        
+        // Remove previous selection
+        document.querySelectorAll('.showtime-btn').forEach(b => b.classList.remove('selected'));
+        
+        // Select this time
+        this.classList.add('selected');
+        selectedTime = this.dataset.time;
+        localStorage.setItem('selectedTime', selectedTime);
+        
+        // Ensure theater is captured based on button's parent card
+        const cardEl = this.closest('.theater-card');
+        if (cardEl) {
+          selectedTheater = cardEl.querySelector('.theater-name')?.textContent || selectedTheater;
+          if (selectedTheater) {
+            localStorage.setItem('selectedTheater', selectedTheater);
+          }
+        }
+        
+        // Redirect directly to seat selection after choosing showtime
+        window.location.href = 'seat-selection.html';
+      });
+    });
+    
+    function checkContinueButton() {
+      const continueBtn = document.getElementById('continueBtn');
+      if (selectedTheater && selectedTime) {
+        continueBtn.disabled = false;
+        continueBtn.onclick = function() {
+          window.location.href = 'seat-selection.html';
+        };
+      } else {
+        continueBtn.disabled = true;
+      }
+    }
+  </script>
+</body>
+</html>
+

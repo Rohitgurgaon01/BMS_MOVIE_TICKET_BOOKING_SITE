@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Movie Hub — Book Your Favorite Movies</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="movies-database.js" defer></script>
+  <script src="particles.js" defer></script>
+  <script src="script.js" defer></script>
+  <script src="app.js" defer></script>
+  <script src="movie-hub.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="index.html" class="brand">
+        <div class="logo">BMS<span class="dot">.</span></div>
+        <div class="city">Chandigarh</div>
+      </a>
+
+      <div class="search">
+        <input type="search" placeholder="Search movies, actors, directors..." />
+      </div>
+
+      <nav class="user-actions">
+        <a class="link" href="login.html" id="signInLink">Sign in</a>
+      </nav>
+      <button class="mobile-menu-btn" id="mobileMenuBtn">☰</button>
+    </div>
+
+    <nav class="main-nav">
+      <ul>
+        <li class="active">Movies</li>
+        <li>Stream</li>
+        <li onclick="window.location.href='events.html'">Events</li>
+        <li>Plays</li>
+        <li>Sports</li>
+        <li>Activities</li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <!-- Featured Movies Hero -->
+    <section class="featured-section">
+      <div class="section-head">
+        <h2>Featured Movies</h2>
+        <p class="sub">Blockbusters you don't want to miss</p>
+      </div>
+      <div class="featured-grid" id="featuredMovies">
+        <!-- Dynamically loaded -->
+      </div>
+    </section>
+
+    <!-- Trending Movies -->
+    <section class="trending-section">
+      <div class="section-head">
+        <h3>🔥 Trending Now</h3>
+        <a class="see-all" href="#">See All ›</a>
+      </div>
+      <div class="trending-grid" id="trendingMovies">
+        <!-- Dynamically loaded -->
+      </div>
+    </section>
+
+    <!-- Filter Panel -->
+    <div class="filter-panel" id="filterPanel">
+      <div class="filter-content">
+        <h3>Filter & Sort Movies</h3>
+        <div class="filter-row">
+          <div class="filter-group">
+            <label>Genre</label>
+            <select id="filterGenre">
+              <option value="all">All Genres</option>
+              <option value="action">Action</option>
+              <option value="comedy">Comedy</option>
+              <option value="drama">Drama</option>
+              <option value="horror">Horror</option>
+              <option value="romance">Romance</option>
+              <option value="sci-fi">Sci-Fi</option>
+              <option value="adventure">Adventure</option>
+              <option value="family">Family</option>
+              <option value="thriller">Thriller</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <label>Language</label>
+            <select id="filterLanguage">
+              <option value="all">All Languages</option>
+              <option value="english">English</option>
+              <option value="hindi">Hindi</option>
+              <option value="punjabi">Punjabi</option>
+              <option value="tamil">Tamil</option>
+              <option value="telugu">Telugu</option>
+              <option value="kannada">Kannada</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <label>Rating</label>
+            <select id="filterRating">
+              <option value="all">All Ratings</option>
+              <option value="4.5">4.5+ ⭐</option>
+              <option value="4.0">4.0+ ⭐</option>
+              <option value="3.5">3.5+ ⭐</option>
+              <option value="3.0">3.0+ ⭐</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <label>Price Range</label>
+            <select id="filterPrice">
+              <option value="all">All Prices</option>
+              <option value="0-200">₹0 - ₹200</option>
+              <option value="200-250">₹200 - ₹250</option>
+              <option value="250-300">₹250 - ₹300</option>
+              <option value="300-350">₹300 - ₹350</option>
+              <option value="350-999">₹350+</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <label>Sort By</label>
+            <select id="sortBy">
+              <option value="popular">Most Popular</option>
+              <option value="rating">Highest Rated</option>
+              <option value="price-low">Price: Low to High</option>
+              <option value="price-high">Price: High to Low</option>
+              <option value="newest">Newest First</option>
+            </select>
+          </div>
+        </div>
+        <div class="filter-actions">
+          <button class="btn ghost" id="resetFilters">Reset All</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- All Movies Section -->
+    <section class="movies-section">
+      <div class="section-head">
+        <h3>All Movies Now Showing</h3>
+        <span id="movieCount" style="color: rgba(255,255,255,0.7); font-size: 14px;"></span>
+      </div>
+
+      <div class="movies-grid" id="moviesGrid">
+        <!-- Dynamically loaded -->
+      </div>
+    </section>
+
+    <!-- Upcoming Movies -->
+    <section class="upcoming-section">
+      <div class="section-head">
+        <h3>Coming Soon</h3>
+        <p class="sub">Get notified when these movies release</p>
+      </div>
+      <div class="upcoming-container" id="upcomingMovies">
+        <!-- Dynamically loaded -->
+      </div>
+    </section>
+
+    <!-- Movie Categories -->
+    <section class="categories-section">
+      <div class="section-head">
+        <h3>Browse by Category</h3>
+      </div>
+      <div class="categories-grid">
+        <div class="category-card" onclick="window.location.href='category.html?genre=action'">
+          <div class="category-icon">💥</div>
+          <h4>Action</h4>
+          <p>High-octane thrillers</p>
+        </div>
+        <div class="category-card" onclick="window.location.href='category.html?genre=comedy'">
+          <div class="category-icon">😂</div>
+          <h4>Comedy</h4>
+          <p>Laugh out loud</p>
+        </div>
+        <div class="category-card" onclick="window.location.href='category.html?genre=drama'">
+          <div class="category-icon">🎭</div>
+          <h4>Drama</h4>
+          <p>Emotional stories</p>
+        </div>
+        <div class="category-card" onclick="window.location.href='category.html?genre=horror'">
+          <div class="category-icon">👻</div>
+          <h4>Horror</h4>
+          <p>Spine-chilling</p>
+        </div>
+        <div class="category-card" onclick="window.location.href='category.html?genre=romance'">
+          <div class="category-icon">💕</div>
+          <h4>Romance</h4>
+          <p>Love stories</p>
+        </div>
+        <div class="category-card" onclick="window.location.href='category.html?genre=sci-fi'">
+          <div class="category-icon">🚀</div>
+          <h4>Sci-Fi</h4>
+          <p>Future worlds</p>
+        </div>
+        <div class="category-card" onclick="window.location.href='category.html?genre=family'">
+          <div class="category-icon">👨‍👩‍👧‍👦</div>
+          <h4>Family</h4>
+          <p>For everyone</p>
+        </div>
+        <div class="category-card" onclick="window.location.href='category.html?genre=adventure'">
+          <div class="category-icon">🗺️</div>
+          <h4>Adventure</h4>
+          <p>Epic journeys</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Mobile Menu -->
+  <div class="mobile-menu" id="mobileMenu">
+    <button class="mobile-menu-close" id="closeMobileMenu">×</button>
+    <a href="index.html">Home</a>
+    <a href="my-bookings.html">My Bookings</a>
+    <a href="profile.html">Profile</a>
+    <a href="login.html">Sign In</a>
+  </div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>
+        <strong>Explore</strong>
+        <ul>
+          <li>Movies</li>
+          <li>Events</li>
+          <li>Plays</li>
+          <li>Sports</li>
+        </ul>
+      </div>
+
+      <div>
+        <strong>Help</strong>
+        <ul>
+          <li>About Us</li>
+          <li>Contact</li>
+          <li>FAQs</li>
+        </ul>
+      </div>
+
+      <div>
+        <strong>Connect</strong>
+        <p>Subscribe to newsletter</p>
+        <input class="subscribe" placeholder="Your email" />
+      </div>
+    </div>
+
+    <div class="copyright">
+      © 2025 — BMS Movie Hub (Complete Booking System)
+    </div>
+  </footer>
+</body>
+</html>

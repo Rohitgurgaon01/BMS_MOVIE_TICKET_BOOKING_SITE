@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Movie Details — BMS</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="movies-database.js" defer></script>
+  <script src="particles.js" defer></script>
+  <script src="script.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="index.html" class="brand">
+        <div class="logo">BMS<span class="dot">.</span></div>
+        <div class="city">Chandigarh</div>
+      </a>
+      <nav class="user-actions">
+        <a class="link" href="my-bookings.html">My Bookings</a>
+        <a class="link" href="index.html">Home</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="movie-detail-page" id="movieDetailPage">
+    <!-- Content loaded dynamically -->
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>© 2025 — BMS Movie Hub</div>
+    </div>
+  </footer>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      const urlParams = new URLSearchParams(window.location.search);
+      const movieId = urlParams.get('id');
+      
+      if (!movieId || !window.moviesDatabase[movieId]) {
+        document.getElementById('movieDetailPage').innerHTML = `
+          <div class="error-container">
+            <h2>Movie not found</h2>
+            <a href="index.html" class="btn">Back to Home</a>
+          </div>
+        `;
+        return;
+      }
+      
+      const movie = window.moviesDatabase[movieId];
+      const similarMovies = window.getSimilarMovies(movieId, 4);
+      
+      document.getElementById('movieDetailPage').innerHTML = `
+        <div class="detail-hero">
+          <div class="detail-poster-large" style="font-size: 200px; background: linear-gradient(135deg, rgba(255, 59, 48, 0.4), rgba(0, 122, 255, 0.4)); border-radius: 20px; display: flex; align-items: center; justify-content: center; height: 500px; width: 100%; max-width: 400px; margin: 0 auto 40px;">${movie.poster}</div>
+          <div class="detail-main">
+            <h1>${movie.title}</h1>
+            <div class="detail-meta">
+              <span class="meta-badge">${movie.genre}</span>
+              <span class="meta-badge">${movie.language}</span>
+              <span class="meta-badge">${movie.duration}</span>
+              <span class="meta-badge">${movie.year}</span>
+            </div>
+            <div class="movie-rating-large" data-rating="${movie.rating}"></div>
+            ${movie.trending ? '<span class="trending-badge-large">🔥 Trending</span>' : ''}
+            ${movie.featured ? '<span class="featured-badge-large">⭐ Featured</span>' : ''}
+            
+            <div class="detail-actions">
+              <a href="theater-selection.html?movie=${movie.id}"><button class="btn btn-large">Book Tickets</button></a>
+              <button class="btn ghost btn-large favorite-btn-detail" data-movie-id="${movie.id}" onclick="toggleFavoriteDetail('${movie.id}')">🤍 Add to Favorites</button>
+              <button class="btn ghost btn-large" onclick="shareMovie('${movie.id}')">📤 Share</button>
+            </div>
+            
+            <div class="detail-description">
+              <h3>Synopsis</h3>
+              <p>${movie.description}</p>
+            </div>
+            
+            <div class="detail-info-grid">
+              <div class="info-item">
+                <strong>Director</strong>
+                <p>${movie.director}</p>
+              </div>
+              <div class="info-item">
+                <strong>Cast</strong>
+                <p>${movie.cast.join(', ')}</p>
+              </div>
+              <div class="info-item">
+                <strong>Release Date</strong>
+                <p>${new Date(movie.releaseDate).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</p>
+              </div>
+              <div class="info-item">
+                <strong>Ticket Price</strong>
+                <p>₹${movie.price}</p>
+              </div>
+            </div>
+            
+            <div class="reviews-section">
+              <h3>User Reviews</h3>
+              <div class="reviews-list" id="reviewsList">
+                ${movie.reviews && movie.reviews.length > 0 ? movie.reviews.map(review => `
+                  <div class="review-card">
+                    <div class="review-header">
+                      <strong>${review.user}</strong>
+                      <div class="movie-rating" data-rating="${review.rating}"></div>
+                    </div>
+                    <p>${review.comment}</p>
+                  </div>
+                `).join('') : '<p style="color:rgba(255,255,255,0.7);">No reviews yet. Be the first to review!</p>'}
+              </div>
+            </div>
+            
+            <div class="add-review-section">
+              <h3>Write a Review</h3>
+              <form id="reviewForm" onsubmit="addReview(event, '${movie.id}')">
+                <div class="form-group">
+                  <label>Your Rating</label>
+                  <select id="reviewRating" required>
+                    <option value="">Select Rating</option>
+                    <option value="5">5 ⭐</option>
+                    <option value="4">4 ⭐</option>
+                    <option value="3">3 ⭐</option>
+                    <option value="2">2 ⭐</option>
+                    <option value="1">1 ⭐</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Your Review</label>
+                  <textarea id="reviewComment" rows="4" required placeholder="Share your thoughts about this movie..."></textarea>
+                </div>
+                <button type="submit" class="btn">Submit Review</button>
+              </form>
+            </div>
+          </div>
+        </div>
+        
+        ${similarMovies.length > 0 ? `
+          <section class="similar-movies">
+            <h3>Similar Movies</h3>
+            <div class="similar-grid">
+              ${similarMovies.map(sm => `
+                <a href="movie-details.html?id=${sm.id}" class="similar-card">
+                  <div class="similar-poster" style="font-size: 60px; background: linear-gradient(135deg, rgba(255, 59, 48, 0.3), rgba(0, 122, 255, 0.3)); border-radius: 12px; display: flex; align-items: center; justify-content: center; height: 200px; margin-bottom: 12px;">${sm.poster}</div>
+                  <h4>${sm.title}</h4>
+                  <p class="meta">${sm.genre}</p>
+                  <div class="movie-rating" data-rating="${sm.rating}"></div>
+                </a>
+              `).join('')}
+            </div>
+          </section>
+        ` : ''}
+      `;
+      
+      // Load rating displays
+      setTimeout(() => {
+        if (window.app && window.app.displayMovieRatings) {
+          window.app.displayMovieRatings();
+        }
+      }, 100);
+      
+      // Check if favorite
+      const favorites = JSON.parse(localStorage.getItem('favorites') || '[]');
+      if (favorites.includes(movieId)) {
+        const favBtn = document.querySelector('.favorite-btn-detail');
+        if (favBtn) {
+          favBtn.innerHTML = '💙 Remove from Favorites';
+          favBtn.classList.add('active');
+        }
+      }
+    });
+    
+    function toggleFavoriteDetail(movieId) {
+      app.toggleFavorite(movieId);
+      const btn = document.querySelector('.favorite-btn-detail');
+      const favorites = JSON.parse(localStorage.getItem('favorites') || '[]');
+      if (favorites.includes(movieId)) {
+        btn.innerHTML = '💙 Remove from Favorites';
+        btn.classList.add('active');
+      } else {
+        btn.innerHTML = '🤍 Add to Favorites';
+        btn.classList.remove('active');
+      }
+    }
+    
+    function addReview(e, movieId) {
+      e.preventDefault();
+      const rating = document.getElementById('reviewRating').value;
+      const comment = document.getElementById('reviewComment').value;
+      const userName = localStorage.getItem('userName') || 'Anonymous';
+      
+      // Store review in localStorage
+      let reviews = JSON.parse(localStorage.getItem('movieReviews') || '{}');
+      if (!reviews[movieId]) reviews[movieId] = [];
+      reviews[movieId].push({ user: userName, rating: parseInt(rating), comment: comment });
+      localStorage.setItem('movieReviews', JSON.stringify(reviews));
+      
+      // Update movie database too
+      if (window.moviesDatabase && window.moviesDatabase[movieId]) {
+        if (!window.moviesDatabase[movieId].reviews) {
+          window.moviesDatabase[movieId].reviews = [];
+        }
+        window.moviesDatabase[movieId].reviews.push({ user: userName, rating: parseInt(rating), comment: comment });
+      }
+      
+      app.showNotification('Review submitted successfully!', 'success');
+      document.getElementById('reviewForm').reset();
+      
+      // Add review to page without reload
+      const reviewsList = document.getElementById('reviewsList');
+      if (reviewsList.querySelector('p')) {
+        reviewsList.innerHTML = '';
+      }
+      
+      const reviewCard = document.createElement('div');
+      reviewCard.className = 'review-card';
+      reviewCard.innerHTML = `
+        <div class="review-header">
+          <strong>${userName}</strong>
+          <div class="movie-rating" data-rating="${rating}"></div>
+        </div>
+        <p>${comment}</p>
+      `;
+      reviewsList.appendChild(reviewCard);
+      
+      // Reload rating displays
+      if (window.app && window.app.displayMovieRatings) {
+        window.app.displayMovieRatings();
+      }
+    }
+    
+    // Load saved reviews on page load
+    document.addEventListener('DOMContentLoaded', function() {
+      const urlParams = new URLSearchParams(window.location.search);
+      const movieId = urlParams.get('id');
+      
+      if (movieId) {
+        const savedReviews = JSON.parse(localStorage.getItem('movieReviews') || '{}');
+        if (savedReviews[movieId] && savedReviews[movieId].length > 0) {
+          const reviewsList = document.getElementById('reviewsList');
+          if (reviewsList && !reviewsList.querySelector('.review-card')) {
+            reviewsList.innerHTML = savedReviews[movieId].map(review => `
+              <div class="review-card">
+                <div class="review-header">
+                  <strong>${review.user}</strong>
+                  <div class="movie-rating" data-rating="${review.rating}"></div>
+                </div>
+                <p>${review.comment}</p>
+              </div>
+            `).join('');
+          }
+        }
+      }
+    });
+    
+    function shareMovie(movieId) {
+      const movie = window.moviesDatabase[movieId];
+      const shareText = `Check out ${movie.title}! ${movie.description}`;
+      
+      if (navigator.share) {
+        navigator.share({
+          title: movie.title,
+          text: shareText
+        });
+      } else {
+        navigator.clipboard.writeText(shareText).then(() => {
+          app.showNotification('Movie link copied to clipboard!', 'success');
+        });
+      }
+    }
+  </script>
+</body>
+</html>
+

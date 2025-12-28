@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>My Profile — BMS</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="particles.js" defer></script>
+  <script src="script.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="index.html" class="brand">
+        <div class="logo">BMS<span class="dot">.</span></div>
+        <div class="city">Chandigarh</div>
+      </a>
+      <nav class="user-actions">
+        <a class="link" href="my-bookings.html">My Bookings</a>
+        <a class="link" href="index.html">Home</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="profile-page">
+    <div class="profile-container">
+      <div class="profile-header">
+        <div class="profile-avatar">
+          <div class="avatar-circle">
+            <span id="avatarInitial">U</span>
+          </div>
+        </div>
+        <div class="profile-info">
+          <h1 id="profileName">User Name</h1>
+          <p id="profileEmail">user@example.com</p>
+          <p id="profilePhone">+91 9876543210</p>
+        </div>
+        <button class="btn ghost" onclick="editProfile()">Edit Profile</button>
+      </div>
+
+      <div class="profile-stats">
+        <div class="stat-card">
+          <div class="stat-number" id="totalBookings">0</div>
+          <div class="stat-label">Total Bookings</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number" id="favoriteMovies">0</div>
+          <div class="stat-label">Favorite Movies</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number" id="totalSpent">₹0</div>
+          <div class="stat-label">Total Spent</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number" id="loyaltyPoints">0</div>
+          <div class="stat-label">Loyalty Points</div>
+        </div>
+      </div>
+
+      <div class="profile-sections">
+        <section class="profile-section">
+          <h2>Account Settings</h2>
+          <div class="settings-list">
+            <div class="setting-item">
+              <span>Email Notifications</span>
+              <label class="toggle-switch">
+                <input type="checkbox" id="emailNotifications" checked>
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="setting-item">
+              <span>SMS Notifications</span>
+              <label class="toggle-switch">
+                <input type="checkbox" id="smsNotifications">
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="setting-item">
+              <span>Marketing Emails</span>
+              <label class="toggle-switch">
+                <input type="checkbox" id="marketingEmails">
+                <span class="slider"></span>
+              </label>
+            </div>
+          </div>
+        </section>
+
+        <section class="profile-section">
+          <h2>Favorite Movies</h2>
+          <div id="favoritesList" class="favorites-grid">
+            <p style="text-align:center; color:rgba(255,255,255,0.7); padding:40px;">No favorite movies yet</p>
+          </div>
+        </section>
+
+        <section class="profile-section">
+          <h2>Change Password</h2>
+          <form id="changePasswordForm" class="profile-form">
+            <div class="form-group">
+              <label>Current Password</label>
+              <input type="password" required />
+            </div>
+            <div class="form-group">
+              <label>New Password</label>
+              <input type="password" required />
+            </div>
+            <div class="form-group">
+              <label>Confirm New Password</label>
+              <input type="password" required />
+            </div>
+            <button type="submit" class="btn">Update Password</button>
+          </form>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>© 2025 — BMS Clone</div>
+    </div>
+  </footer>
+
+  <script>
+    // Load profile data
+    document.addEventListener('DOMContentLoaded', function() {
+      const userName = localStorage.getItem('userName') || 'User';
+      const userEmail = localStorage.getItem('userEmail') || 'user@example.com';
+      const userPhone = localStorage.getItem('userPhone') || '+91 9876543210';
+      
+      document.getElementById('profileName').textContent = userName;
+      document.getElementById('profileEmail').textContent = userEmail;
+      document.getElementById('profilePhone').textContent = userPhone;
+      document.getElementById('avatarInitial').textContent = userName.charAt(0).toUpperCase();
+      
+      // Load user-specific stats
+      function getUserData(key) {
+        const email = userEmail;
+        if (!email) return null;
+        const userData = JSON.parse(localStorage.getItem(`userData_${email}`) || '{}');
+        return userData[key] || null;
+      }
+      
+      const bookings = getUserData('bookings') || [];
+      const favorites = getUserData('favorites') || [];
+      const totalSpent = bookings.reduce((sum, b) => sum + (b.amount || 0), 0);
+      const totalTickets = bookings.reduce((sum, b) => sum + (parseInt(b.tickets || 0, 10)), 0);
+      const loyaltyPoints = parseInt(getUserData('loyaltyPoints') || '0');
+      
+      document.getElementById('totalBookings').textContent = totalTickets;
+      document.getElementById('favoriteMovies').textContent = favorites.length;
+      document.getElementById('totalSpent').textContent = `₹${totalSpent}`;
+      document.getElementById('loyaltyPoints').textContent = loyaltyPoints;
+      
+      // Load favorites
+      loadFavorites();
+    });
+    
+    function editProfile() {
+      const name = prompt('Enter your name:', localStorage.getItem('userName') || '');
+      if (name) {
+        localStorage.setItem('userName', name);
+        document.getElementById('profileName').textContent = name;
+        document.getElementById('avatarInitial').textContent = name.charAt(0).toUpperCase();
+        app.showNotification('Profile updated', 'success');
+      }
+    }
+    
+    function loadFavorites() {
+      const userEmail = localStorage.getItem('userEmail') || '';
+      const userData = JSON.parse(localStorage.getItem(`userData_${userEmail}`) || '{}');
+      const favorites = userData.favorites || [];
+      const favoritesList = document.getElementById('favoritesList');
+      
+      if (favorites.length === 0) {
+        favoritesList.innerHTML = '<p style="text-align:center; color:rgba(255,255,255,0.7); padding:40px;">No favorite movies yet</p>';
+        return;
+      }
+      
+      favoritesList.innerHTML = '';
+      favorites.forEach(movieId => {
+        const db = window.moviesDatabase || app.moviesDatabase || {};
+        const movie = db[movieId];
+        if (movie) {
+          const card = document.createElement('div');
+          card.className = 'favorite-movie-card';
+          card.innerHTML = `
+            <div class="favorite-poster"></div>
+            <div class="favorite-info">
+              <h4>${movie.title}</h4>
+              <p>${movie.genre}</p>
+              <button class="btn small" onclick="window.location.href='${getMoviePage(movieId)}'">View</button>
+            </div>
+          `;
+          favoritesList.appendChild(card);
+        }
+      });
+    }
+    
+    function getMoviePage(movieId) {
+      const pages = {
+        thamma: 'thamma.html',
+        nikka: 'nikka.html',
+        ekdeewane: 'ekdeewane.html'
+      };
+      return pages[movieId] || 'index.html';
+    }
+    
+    // Change password form
+    document.getElementById('changePasswordForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      app.showNotification('Password updated successfully', 'success');
+      this.reset();
+    });
+  </script>
+</body>
+</html>
+

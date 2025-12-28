@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>My Bookings — BMS</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="particles.js" defer></script>
+  <script src="script.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="index.html" class="brand">
+        <div class="logo">BMS<span class="dot">.</span></div>
+        <div class="city">Chandigarh</div>
+      </a>
+      <nav class="user-actions">
+        <a class="link" href="profile.html">Profile</a>
+        <a class="link" href="index.html">Home</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="bookings-page">
+    <h2 style="margin-bottom:24px;">My Bookings</h2>
+    
+    <div id="bookingsList">
+      <p style="text-align:center; color:var(--muted); padding:40px;">No bookings found. <a href="index.html" style="color:var(--accent);">Book your first ticket!</a></p>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>© 2025 — BMS Clone</div>
+    </div>
+  </footer>
+
+  <script>
+    // Get user-specific bookings from localStorage
+    const userEmail = localStorage.getItem('userEmail') || '';
+    function getUserData(key) {
+      if (!userEmail) return null;
+      const userData = JSON.parse(localStorage.getItem(`userData_${userEmail}`) || '{}');
+      return userData[key] || null;
+    }
+    
+    const bookings = getUserData('bookings') || [];
+    const bookingsList = document.getElementById('bookingsList');
+    
+    if (bookings.length === 0) {
+      bookingsList.innerHTML = '<p style="text-align:center; color:var(--muted); padding:40px;">No bookings found. <a href="index.html" style="color:var(--accent); text-decoration:none;">Book your first ticket!</a></p>';
+    } else {
+      // Sort bookings by date (newest first)
+      bookings.sort((a, b) => new Date(b.date + ' ' + b.time) - new Date(a.date + ' ' + a.time));
+      
+      bookingsList.innerHTML = '';
+      
+      bookings.forEach(booking => {
+        const isEvent = booking.type === 'event';
+        const title = booking.movie || booking.title || 'Booking';
+        const line1 = isEvent 
+          ? `<strong>Venue:</strong> ${booking.venue || '-'}<br>`
+          : `<strong>Theater:</strong> ${booking.theater || '-'}<br>`;
+        const line2 = `<strong>${isEvent ? 'Time' : 'Showtime'}:</strong> ${booking.time || '-'} | ${booking.date || '-'}<br>`;
+        const seatsText = !isEvent && booking.seats ? `<strong>Seats:</strong> ${booking.seats.join(', ')}<br>` : '';
+        const actions = (!isEvent && booking.status === 'confirmed') ? `
+                <button class="btn small" onclick="app.printTicket('${booking.id}')" style="margin-left:auto;">Print Ticket</button>
+                <button class="btn ghost small" onclick="app.shareBooking('${booking.id}')">Share</button>
+                <button class="btn ghost small" onclick="app.cancelBooking('${booking.id}')" style="color:#ff3b30;">Cancel</button>
+              ` : '';
+
+        const bookingCard = document.createElement('div');
+        bookingCard.className = 'booking-card';
+        bookingCard.innerHTML = `
+          <div class="booking-poster"></div>
+          <div class="booking-info">
+            <h3>${title}</h3>
+            <div class="booking-meta">
+              ${line1}
+              ${line2}
+              ${seatsText}
+              <strong>Tickets:</strong> ${booking.tickets || 0} | <strong>Amount:</strong> ₹${booking.amount || 0}
+            </div>
+            <div style="margin-top:12px; display:flex; flex-wrap:wrap; gap:12px; align-items:center;">
+              <span class="booking-status ${booking.status}">${(booking.status || '').toUpperCase()}</span>
+              <span style="color:rgba(255,255,255,0.7); font-size:14px;">Booking ID: ${booking.id}</span>
+              ${actions}
+            </div>
+          </div>
+        `;
+        bookingsList.appendChild(bookingCard);
+      });
+    }
+  </script>
+</body>
+</html>
+

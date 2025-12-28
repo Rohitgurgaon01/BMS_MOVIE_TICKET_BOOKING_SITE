@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Nikka Zaildar 4 — Movie</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="particles.js" defer></script>
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="index.html" class="brand">
+        <div class="logo">BMS<span class="dot">.</span></div>
+        <div class="city">Chandigarh</div>
+      </a>
+      <nav class="user-actions">
+        <a class="link" href="my-bookings.html">My Bookings</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="card movie-detail">
+      <div style="display:flex;gap:20px;flex-wrap:wrap">
+        <div style="width:260px">
+          <div class="poster poster-nikka" style="height:380px;border-radius:10px"></div>
+        </div>
+        <div style="flex:1">
+          <h1>Nikka Zaildar 4</h1>
+          <p style="color:var(--muted)">Comedy · Drama · Punjabi · 2h 10m</p>
+
+          <p style="margin-top:8px"><strong>Synopsis:</strong> The continuing adventures of Nikka — laughter, romance and family drama packed into a heartwarming package.</p>
+
+          <div style="margin-top:18px">
+            <a href="theater-selection.html?movie=nikka" class="book-link">
+              <button class="btn">Book Tickets</button>
+            </a>
+            <script>
+              // Redirect to new movie details page
+              if (window.location.pathname.includes('nikka.html')) {
+                window.location.replace('movie-details.html?id=nikka');
+              }
+            </script>
+            <a href="index.html" style="margin-left:12px;text-decoration:none;color:#0b2b3b;font-weight:700">← Back to list</a>
+          </div>
+        </div>
+      </div>
+
+      <hr style="margin:18px 0;border:none;border-top:1px solid #eee">
+      <section>
+        <h3 style="margin-bottom:8px">Cast & Crew</h3>
+        <p style="color:var(--muted)">Director: — | Stars: — | Music: —</p>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer"><div class="foot-inner"><div>© 2025 — BMS Clone</div><div>Made with ♥</div></div></footer>
+</body>
+</html>

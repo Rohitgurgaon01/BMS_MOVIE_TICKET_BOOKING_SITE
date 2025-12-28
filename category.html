@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Movies by Category — BMS Movie Hub</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="movies-database.js" defer></script>
+  <script src="particles.js" defer></script>
+  <script src="script.js" defer></script>
+  <script src="app.js" defer></script>
+  <script src="movie-hub.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="index.html" class="brand">
+        <div class="logo">BMS<span class="dot">.</span></div>
+        <div class="city">Chandigarh</div>
+      </a>
+
+      <div class="search">
+        <input type="search" placeholder="Search movies, actors, directors..." />
+      </div>
+
+      <nav class="user-actions">
+        <a class="link" href="login.html" id="signInLink">Sign in</a>
+      </nav>
+      <button class="mobile-menu-btn" id="mobileMenuBtn">☰</button>
+    </div>
+
+    <nav class="main-nav">
+      <ul>
+        <li onclick="window.location.href='index.html'">Movies</li>
+        <li>Stream</li>
+        <li onclick="window.location.href='events.html'">Events</li>
+        <li>Plays</li>
+        <li>Sports</li>
+        <li>Activities</li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <section class="movies-section">
+      <div class="section-head">
+        <h3 id="categoryTitle">Movies</h3>
+        <span id="movieCount" style="color: rgba(255,255,255,0.7); font-size: 14px;"></span>
+      </div>
+
+      <div class="movies-grid" id="categoryMoviesGrid">
+        <!-- Dynamically loaded -->
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>
+        <strong>Explore</strong>
+        <ul>
+          <li onclick="window.location.href='index.html'">Movies</li>
+          <li onclick="window.location.href='events.html'">Events</li>
+          <li>Plays</li>
+          <li>Sports</li>
+        </ul>
+      </div>
+
+      <div>
+        <strong>Help</strong>
+        <ul>
+          <li>About Us</li>
+          <li>Contact</li>
+          <li>FAQs</li>
+        </ul>
+      </div>
+
+      <div>
+        <strong>Connect</strong>
+        <p>Subscribe to newsletter</p>
+        <input class="subscribe" placeholder="Your email" />
+      </div>
+    </div>
+
+    <div class="copyright">
+      © 2025 — BMS Movie Hub (Complete Booking System)
+    </div>
+  </footer>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      const urlParams = new URLSearchParams(window.location.search);
+      const genre = urlParams.get('genre') || 'all';
+      
+      const genreNames = {
+        'action': 'Action',
+        'comedy': 'Comedy',
+        'drama': 'Drama',
+        'horror': 'Horror',
+        'romance': 'Romance',
+        'sci-fi': 'Sci-Fi',
+        'family': 'Family',
+        'adventure': 'Adventure',
+        'thriller': 'Thriller'
+      };
+      
+      const genreName = genreNames[genre] || genre.charAt(0).toUpperCase() + genre.slice(1);
+      document.getElementById('categoryTitle').textContent = `${genreName} Movies`;
+      
+      // Wait for movies database to load
+      function loadCategoryMovies() {
+        if (!window.moviesDatabase || Object.keys(window.moviesDatabase).length === 0) {
+          setTimeout(loadCategoryMovies, 100);
+          return;
+        }
+        
+        const movies = Object.values(window.moviesDatabase);
+        const filteredMovies = movies.filter(movie => {
+          if (movie.upcoming) return false;
+          const movieGenre = movie.genre.toLowerCase();
+          return movieGenre.includes(genre.toLowerCase());
+        });
+        
+        const moviesGrid = document.getElementById('categoryMoviesGrid');
+        const movieCount = document.getElementById('movieCount');
+        
+        movieCount.textContent = `${filteredMovies.length} movies found`;
+        
+        if (filteredMovies.length === 0) {
+          moviesGrid.innerHTML = '<p style="grid-column: 1/-1; text-align: center; color: rgba(255,255,255,0.7); padding: 40px;">No movies found in this category.</p>';
+          return;
+        }
+        
+        moviesGrid.innerHTML = '';
+        
+        filteredMovies.forEach(movie => {
+          const isFavorite = (() => {
+            const favorites = JSON.parse(localStorage.getItem('favorites') || '[]');
+            return favorites.includes(movie.id);
+          })();
+          
+          const card = document.createElement('a');
+          card.href = `movie-details.html?id=${movie.id}`;
+          card.className = 'movie-card link-card';
+          card.dataset.genre = movie.genre.toLowerCase();
+          card.dataset.price = movie.price;
+          card.dataset.rating = movie.rating;
+          card.dataset.language = movie.language.toLowerCase();
+          
+          card.innerHTML = `
+            <div class="poster placeholder" style="font-size: 60px; background: linear-gradient(135deg, rgba(255, 59, 48, 0.3), rgba(0, 122, 255, 0.3));">${movie.poster}</div>
+            <div class="info">
+              <h4>${movie.title}</h4>
+              <p class="meta">${movie.genre} • ${movie.language} • ${movie.duration}</p>
+              <div class="movie-rating" data-rating="${movie.rating}"></div>
+              <div style="margin: 8px 0;">
+                ${movie.trending ? '<span class="trending-badge">🔥 Trending</span>' : ''}
+                ${movie.featured ? '<span class="featured-badge">⭐ Featured</span>' : ''}
+              </div>
+              <div class="actions">
+                <button class="btn" onclick="event.preventDefault(); window.location.href='theater-selection.html?movie=${movie.id}'">Book</button>
+                <button class="btn ghost" onclick="event.preventDefault(); window.location.href='movie-details.html?id=${movie.id}'">Details</button>
+                <button class="favorite-btn ${isFavorite ? 'active' : ''}" data-movie-id="${movie.id}" onclick="event.preventDefault(); event.stopPropagation(); toggleFavoriteCategory('${movie.id}')">${isFavorite ? '💙' : '🤍'}</button>
+              </div>
+            </div>
+          `;
+          
+          moviesGrid.appendChild(card);
+        });
+        
+        // Load rating displays
+        setTimeout(() => {
+          if (window.app && window.app.displayMovieRatings) {
+            window.app.displayMovieRatings();
+          }
+        }, 100);
+      }
+      
+      loadCategoryMovies();
+      
+      // Toggle favorite function for category page
+      window.toggleFavoriteCategory = function(movieId) {
+        if (window.app && window.app.toggleFavorite) {
+          window.app.toggleFavorite(movieId);
+          // Update button state
+          const btn = document.querySelector(`[data-movie-id="${movieId}"]`);
+          if (btn) {
+            const favorites = JSON.parse(localStorage.getItem('favorites') || '[]');
+            if (favorites.includes(movieId)) {
+              btn.innerHTML = '💙';
+              btn.classList.add('active');
+            } else {
+              btn.innerHTML = '🤍';
+              btn.classList.remove('active');
+            }
+          }
+        }
+      };
+    });
+  </script>
+</body>
+</html>
+

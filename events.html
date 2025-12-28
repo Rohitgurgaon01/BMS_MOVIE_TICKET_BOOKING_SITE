@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Events in Chandigarh — BMS Movie Hub</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="index.html" class="brand">
+        <div class="logo">BMS<span class="dot">.</span></div>
+        <div class="city">Chandigarh</div>
+      </a>
+
+      <div class="search">
+        <input type="search" placeholder="Search events, artists, venues..." />
+      </div>
+
+      <nav class="user-actions">
+        <a class="link" href="login.html" id="signInLink">Sign in</a>
+      </nav>
+      <button class="mobile-menu-btn" id="mobileMenuBtn">☰</button>
+    </div>
+
+    <nav class="main-nav">
+      <ul>
+        <li onclick="window.location.href='index.html'">Movies</li>
+        <li>Stream</li>
+        <li class="active">Events</li>
+        <li>Plays</li>
+        <li>Sports</li>
+        <li>Activities</li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <section class="featured-section">
+      <div class="section-head">
+        <h2>Events in Chandigarh</h2>
+        <p class="sub">Concerts, comedy, workshops, exhibitions and more</p>
+      </div>
+      <div class="featured-grid" style="grid-template-columns: repeat(3, minmax(0, 1fr));" id="eventsFeatured">
+        <a class="featured-card" href="events-booking.html?title=Live%20Music%20Night&venue=Sector%2017%20Plaza&time=Fri%207%3A00%20PM&price=499">
+          <div class="featured-poster" style="font-size: 90px; background: linear-gradient(135deg, rgba(255,59,48,.4), rgba(0,122,255,.4)); border-radius: 16px; display:flex; align-items:center; justify-content:center; height:220px; margin-bottom: 16px;">🎵</div>
+          <h3>Live Music Night</h3>
+          <p class="meta">Concert • Sector 17 Plaza • Fri 7:00 PM</p>
+          <button class="btn">Book</button>
+        </a>
+        <a class="featured-card" href="events-booking.html?title=Stand-up%20Comedy&venue=Tagore%20Theatre&time=Sat%208%3A00%20PM&price=399">
+          <div class="featured-poster" style="font-size: 90px; background: linear-gradient(135deg, rgba(255,59,48,.4), rgba(0,122,255,.4)); border-radius: 16px; display:flex; align-items:center; justify-content:center; height:220px; margin-bottom: 16px;">😂</div>
+          <h3>Stand-up Comedy</h3>
+          <p class="meta">Comedy • Tagore Theatre • Sat 8:00 PM</p>
+          <button class="btn">Book</button>
+        </a>
+        <a class="featured-card" href="events-booking.html?title=Flea%20Market%20Fiesta&venue=Leisure%20Valley&time=Sun%2010%3A00%20AM&price=99">
+          <div class="featured-poster" style="font-size: 90px; background: linear-gradient(135deg, rgba(255,59,48,.4), rgba(0,122,255,.4)); border-radius: 16px; display:flex; align-items:center; justify-content:center; height:220px; margin-bottom: 16px;">🛍️</div>
+          <h3>Flea Market Fiesta</h3>
+          <p class="meta">Exhibition • Leisure Valley • Sun 10:00 AM</p>
+          <button class="btn">Book</button>
+        </a>
+      </div>
+    </section>
+
+    <section class="movies-section">
+      <div class="section-head">
+        <h3>All Events</h3>
+        <span style="color: rgba(255,255,255,0.7); font-size: 14px;">Chandigarh • Curated for you</span>
+      </div>
+
+      <div class="movies-grid" id="eventsGrid">
+        <a class="movie-card link-card" href="events-booking.html?title=Art%20%26%20Sip%20Workshop&venue=Elante&time=Sat%204%3A00%20PM&price=299">
+          <div class="poster placeholder" style="font-size: 56px; background: linear-gradient(135deg, rgba(255,59,48,.3), rgba(0,122,255,.3));">🎨</div>
+          <div class="info">
+            <h4>Art & Sip Workshop</h4>
+            <p class="meta">Workshop • Elante • Sat 4:00 PM</p>
+            <div style="margin: 8px 0;">
+              <span class="featured-badge">Popular</span>
+            </div>
+            <div class="actions">
+              <button class="btn">Book</button>
+              <button class="btn ghost">Details</button>
+            </div>
+          </div>
+        </a>
+
+        <a class="movie-card link-card" href="events-booking.html?title=Improv%20Night&venue=Sector%2034&time=Fri%206%3A30%20PM&price=249">
+          <div class="poster placeholder" style="font-size: 56px; background: linear-gradient(135deg, rgba(255,59,48,.3), rgba(0,122,255,.3));">🎭</div>
+          <div class="info">
+            <h4>Improv Night</h4>
+            <p class="meta">Theatre • Sector 34 • Fri 6:30 PM</p>
+            <div style="margin: 8px 0;">
+              <span class="trending-badge">Trending</span>
+            </div>
+            <div class="actions">
+              <button class="btn">Book</button>
+              <button class="btn ghost">Details</button>
+            </div>
+          </div>
+        </a>
+
+        <a class="movie-card link-card" href="events-booking.html?title=5K%20City%20Run&venue=Sukhna%20Lake&time=Sun%206%3A00%20AM&price=0">
+          <div class="poster placeholder" style="font-size: 56px; background: linear-gradient(135deg, rgba(255,59,48,.3), rgba(0,122,255,.3));">👟</div>
+          <div class="info">
+            <h4>5K City Run</h4>
+            <p class="meta">Sports • Sukhna Lake • Sun 6:00 AM</p>
+            <div class="actions">
+              <button class="btn">Register</button>
+              <button class="btn ghost">Details</button>
+            </div>
+          </div>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>
+        <strong>Explore</strong>
+        <ul>
+          <li onclick="window.location.href='index.html'">Movies</li>
+          <li>Events</li>
+          <li>Plays</li>
+          <li>Sports</li>
+        </ul>
+      </div>
+
+      <div>
+        <strong>Help</strong>
+        <ul>
+          <li>About Us</li>
+          <li>Contact</li>
+          <li>FAQs</li>
+        </ul>
+      </div>
+
+      <div>
+        <strong>Connect</strong>
+        <p>Subscribe to newsletter</p>
+        <input class="subscribe" placeholder="Your email" />
+      </div>
+    </div>
+
+    <div class="copyright">
+      © 2025 — BMS Movie Hub (Complete Booking System)
+    </div>
+  </footer>
+</body>
+</html>
+
+

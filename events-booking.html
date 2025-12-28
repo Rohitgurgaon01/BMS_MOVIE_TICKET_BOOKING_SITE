@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Book Event — BMS Movie Hub</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="app.js" defer></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      const params = new URLSearchParams(window.location.search);
+      const title = params.get('title') || 'Event';
+      const venue = params.get('venue') || '';
+      const time = params.get('time') || '';
+      const price = parseInt(params.get('price') || '0', 10);
+
+      document.getElementById('eventTitle').textContent = title;
+      document.getElementById('eventMeta').textContent = [venue, time].filter(Boolean).join(' • ');
+      document.getElementById('pricePerTicket').textContent = `₹${price}`;
+
+      const qtyInput = document.getElementById('ticketQty');
+      const totalEl = document.getElementById('totalAmount');
+      const updateTotal = () => {
+        const qty = parseInt(qtyInput.value || '1', 10);
+        const total = Math.max(0, price) * Math.max(1, qty);
+        totalEl.textContent = `₹${total}`;
+      };
+      qtyInput.addEventListener('input', updateTotal);
+      updateTotal();
+
+      document.getElementById('confirmBooking').addEventListener('click', function() {
+        const qty = parseInt(qtyInput.value || '1', 10);
+        if (qty < 1) {
+          try { app.showNotification('Please select at least 1 ticket', 'error'); } catch(_) {}
+          return;
+        }
+        // Save user-specific event booking
+        const userEmail = localStorage.getItem('userEmail') || '';
+        if (!userEmail) {
+          try { app.showNotification('Please sign in to book event', 'error'); } catch(_) {}
+          setTimeout(() => window.location.href = 'login.html', 1000);
+          return;
+        }
+        
+        const userData = JSON.parse(localStorage.getItem(`userData_${userEmail}`) || '{}');
+        const bookings = userData.bookings || [];
+        
+        const booking = {
+          id: 'EVT' + Date.now(),
+          type: 'event',
+          title: title,
+          venue: venue,
+          time: time,
+          date: new Date().toISOString().slice(0,10),
+          tickets: qty,
+          amount: Math.max(0, price) * Math.max(1, qty),
+          status: 'confirmed'
+        };
+        
+        bookings.push(booking);
+        userData.bookings = bookings;
+        localStorage.setItem(`userData_${userEmail}`, JSON.stringify(userData));
+        // Basic success UI
+        document.getElementById('bookingForm').style.display = 'none';
+        const success = document.getElementById('successMessage');
+        success.style.display = 'block';
+        success.scrollIntoView({ behavior: 'smooth' });
+        try { app.showNotification('Ticket booked successfully', 'success'); } catch(_) {}
+      });
+    });
+  </script>
+  <style>
+    /* Scoped light styles to fit existing theme */
+    .summary-row { display:flex; justify-content: space-between; align-items:center; margin: 8px 0; }
+    .card { background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 16px; }
+    .qty-input { width: 80px; padding: 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.15); background:#1f1f1f; color:#fff; }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="index.html" class="brand">
+        <div class="logo">BMS<span class="dot">.</span></div>
+        <div class="city">Chandigarh</div>
+      </a>
+    </div>
+  </header>
+
+  <main>
+    <section class="featured-section">
+      <div class="section-head">
+        <h2 id="eventTitle">Event</h2>
+        <p class="sub" id="eventMeta"></p>
+      </div>
+
+      <div class="card" id="bookingForm">
+        <div class="summary-row">
+          <div>Price per ticket</div>
+          <div id="pricePerTicket">₹0</div>
+        </div>
+        <div class="summary-row">
+          <div>Number of tickets</div>
+          <div>
+            <input class="qty-input" id="ticketQty" type="number" min="1" max="10" value="1" />
+          </div>
+        </div>
+        <hr style="border-color: rgba(255,255,255,0.08);" />
+        <div class="summary-row" style="font-weight:600;">
+          <div>Total</div>
+          <div id="totalAmount">₹0</div>
+        </div>
+        <div style="margin-top: 16px; display:flex; gap:12px;">
+          <button class="btn" id="confirmBooking">Confirm Booking</button>
+          <button class="btn ghost" onclick="window.history.back()">Cancel</button>
+        </div>
+      </div>
+
+      <div class="card" id="successMessage" style="display:none; text-align:center;">
+        <div style="font-size:56px; margin-bottom:12px;">✅</div>
+        <h3>Ticket booked successfully</h3>
+        <p class="sub">Your entry details have been confirmed.</p>
+        <div style="margin-top: 16px; display:flex; gap:12px; justify-content:center;">
+          <button class="btn" onclick="window.location.href='events.html'">Back to Events</button>
+          <button class="btn ghost" onclick="window.location.href='index.html'">Go to Home</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>
+        <strong>Explore</strong>
+        <ul>
+          <li onclick="window.location.href='index.html'">Movies</li>
+          <li onclick="window.location.href='events.html'">Events</li>
+          <li>Plays</li>
+          <li>Sports</li>
+        </ul>
+      </div>
+      <div>
+        <strong>Help</strong>
+        <ul>
+          <li>About Us</li>
+          <li>Contact</li>
+          <li>FAQs</li>
+        </ul>
+      </div>
+      <div>
+        <strong>Connect</strong>
+        <p>Subscribe to newsletter</p>
+        <input class="subscribe" placeholder="Your email" />
+      </div>
+    </div>
+    <div class="copyright">© 2025 — BMS Movie Hub (Complete Booking System)</div>
+  </footer>
+</body>
+</html>
+
+
